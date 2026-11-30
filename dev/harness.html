@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Typerium test harness</title>
+  </head>
+  <body>
+    <script type="module">
+      // Dev-only: runs the real UI against an in-memory fake of the Tauri backend.
+      const html = await (await fetch("/index.html")).text();
+      document.body.innerHTML = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
+      const fs = (window.__fs = new Map());
+      const callbacks = (window.__cb = new Map());
+      const listeners = (window.__listeners = new Map());
+      window.__answers = { message: [], save: [], open: [] };
+      window.__log = [];
+      let tick = 1000;
+      const now = () => ++tick;
+      window.__touch = (p, text) => fs.set(p, { text, mtime: now() });
+      window.__emit = (event, payload) => {
+        for (const id of listeners.get(event) ?? []) callbacks.get(id)?.({ event, payload, id });
+      };
+      const isDir = (p) => [...fs.keys()].some((k) => k.startsWith(p.replace(/\/$/, "") + "/"));
+      function tree(dir) {
+        const kids = new Map();
+        for (const k of fs.keys()) {
+          if (!k.startsWith(dir + "/")) continue;
+          const rest = k.slice(dir.length + 1);
+          const name = rest.split("/")[0];
+          kids.set(name, rest.includes("/"));
+        }
+        return [...kids]
+          .filter(([n, d]) => d || /\.(md|markdown|mdown)$/i.test(n))
+          .map(([name, d]) => ({ name, path: dir + "/" + name, dir: d, children: d ? tree(dir + "/" + name) : [] }))
+          .filter((e) => !e.dir || e.children.length)
+          .sort((a, b) => b.dir - a.dir || a.name.localeCompare(b.name));
+      }
+      window.__TAURI_INTERNALS__ = {
+        metadata: { currentWindow: { label: "main" }, currentWebview: { label: "main", windowLabel: "main" } },
+        transformCallback: (cb) => {
+          const id = Math.floor(Math.random() * 1e9);
+          callbacks.set(id, cb);
+          return id;
+        },
+        convertFileSrc: (p) => "asset://localhost" + p,
+        invoke: async (cmd, args = {}) => {
+          window.__log.push([cmd, args]);
+          switch (cmd) {
+            case "plugin:event|listen": {
+              const l = listeners.get(args.event) ?? [];
+              l.push(args.handler);
+              listeners.set(args.event, l);
+              return args.handler;
+            }
+            case "take_pending": return [];
+            case "is_dir": return isDir(args.path);
+            case "list_tree": return tree(args.dir);
+            case "file_mtime": return fs.get(args.path)?.mtime ?? null;
+            case "read_text": {
+              const f = fs.get(args.path);
+              if (!f) throw "Kunde inte läsa " + args.path;
+              return { text: f.text, mtime: f.mtime };
+            }
+            case "write_text": fs.set(args.path, { text: args.content, mtime: now() }); return tick;
+            case "write_bytes": fs.set(args.path, { text: `<${args.data.length} bytes>`, mtime: now() }); return null;
+            case "copy_file": fs.set(args.to, { text: "<copy of " + args.from + ">", mtime: now() }); return null;
+            case "plugin:dialog|message": return window.__answers.message.shift() ?? "Avbryt";
+            case "plugin:dialog|save": return window.__answers.save.shift() ?? null;
+            case "plugin:dialog|open": return window.__answers.open.shift() ?? null;
+            default: return null;
+          }
+        },
+      };
+      try { localStorage.clear(); } catch {}
+      await import("/src/main.ts");
+      window.__ready = true;
+    </script>
+  </body>
+</html>

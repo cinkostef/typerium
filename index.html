@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Typerium</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <div id="app">
+      <aside id="sidebar">
+        <div class="sidebar-drag" data-tauri-drag-region></div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="files" role="tab" data-i18n="files">Files</button>
+          <button class="tab" data-tab="outline" role="tab" data-i18n="outline">Outline</button>
+        </div>
+        <div class="panel" id="panel-files">
+          <div class="folder-head">
+            <span id="folder-name" data-i18n="noFolder">No folder open</span>
+            <button id="btn-open-folder" class="icon-btn" data-i18n-title="openFolderTip">＋</button>
+          </div>
+          <nav id="tree"></nav>
+        </div>
+        <div class="panel" id="panel-outline" hidden>
+          <nav id="outline"></nav>
+        </div>
+      </aside>
+
+      <div id="main">
+        <header id="titlebar" data-tauri-drag-region>
+          <span id="doc-title" data-tauri-drag-region>Untitled</span>
+        </header>
+        <div id="scroller">
+          <div id="editor"></div>
+          <textarea id="source" spellcheck="false" hidden></textarea>
+        </div>
+        <footer id="status">
+          <button id="btn-sidebar" class="sb-btn" data-i18n-title="sidebarTip">☰</button>
+          <button id="fm-badge" class="sb-btn fm-badge" data-i18n-title="yamlTip" hidden>YAML</button>
+          <span class="spacer"></span>
+          <span id="st-count"></span>
+          <button id="btn-source" class="sb-btn" data-i18n-title="sourceTip">&lt;/&gt;</button>
+          <button id="btn-focus" class="sb-btn" data-i18n-title="focusTip">◎</button>
+          <button id="btn-typewriter" class="sb-btn" data-i18n-title="typewriterTip">⌨︎</button>
+          <button id="btn-theme" class="sb-btn" >◐</button>
+        </footer>
+      </div>
+    </div>
+    <div id="toast" hidden></div>
+  </body>
+</html>

@@ -1,0 +1,391 @@
+/* ---------- tokens ---------- */
+:root {
+  --sk-font-size: 17px;
+  --sk-font: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
+  --sk-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  --sk-bg: #ffffff;
+  --sk-fg: #2c2c2e;
+  --sk-muted: #8a8a8e;
+  --sk-sidebar: #f6f6f4;
+  --sk-border: #e5e5e2;
+  --sk-hover: #ececea;
+  --sk-active: #e2e6ee;
+  --sk-accent: #3b6fd4;
+  --sk-code-bg: #f4f4f2;
+  --sk-quote: #d8d8d4;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --sk-bg: #1e1f22;
+  --sk-fg: #dcdcdc;
+  --sk-muted: #8d8e92;
+  --sk-sidebar: #18191b;
+  --sk-border: #2e3034;
+  --sk-hover: #26282b;
+  --sk-active: #2c3442;
+  --sk-accent: #7aa2f7;
+  --sk-code-bg: #26282c;
+  --sk-quote: #3d4046;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --sk-bg: #1e1f22;
+    --sk-fg: #dcdcdc;
+    --sk-muted: #8d8e92;
+    --sk-sidebar: #18191b;
+    --sk-border: #2e3034;
+    --sk-hover: #26282b;
+    --sk-active: #2c3442;
+    --sk-accent: #7aa2f7;
+    --sk-code-bg: #26282c;
+    --sk-quote: #3d4046;
+    color-scheme: dark;
+  }
+}
+
+/* ---------- layout ---------- */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--sk-bg);
+  color: var(--sk-fg);
+  font-family: var(--sk-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  display: flex;
+  height: 100vh;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+#sidebar {
+  width: 260px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--sk-sidebar);
+  border-right: 1px solid var(--sk-border);
+  font-size: 13px;
+  transition: margin-left 0.18s ease;
+}
+body.no-sidebar #sidebar {
+  margin-left: -261px;
+}
+
+.sidebar-drag {
+  height: 38px;
+  flex: none;
+}
+
+#titlebar {
+  height: 38px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 88px;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+#doc-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--sk-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 10px 6px;
+}
+.tab {
+  flex: 1;
+  padding: 5px 0;
+  border-radius: 6px;
+  color: var(--sk-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.tab:hover {
+  background: var(--sk-hover);
+}
+.tab.active {
+  color: var(--sk-fg);
+  background: var(--sk-hover);
+}
+
+.panel {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 16px;
+}
+
+.folder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 6px 14px;
+  font-weight: 600;
+  color: var(--sk-muted);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.folder-head span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.icon-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: var(--sk-muted);
+}
+.icon-btn:hover {
+  background: var(--sk-hover);
+  color: var(--sk-fg);
+}
+
+#tree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#tree ul[hidden] {
+  display: none;
+}
+.tr-dir,
+.tr-file,
+.ol-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 4px 10px;
+  border-radius: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.45;
+}
+.tr-dir {
+  font-weight: 500;
+}
+.tr-file {
+  color: var(--sk-fg);
+}
+.tr-dir:hover,
+.tr-file:hover,
+.ol-item:hover {
+  background: var(--sk-hover);
+}
+.tr-file.active {
+  background: var(--sk-active);
+  font-weight: 500;
+}
+.caret {
+  display: inline-block;
+  width: 14px;
+  color: var(--sk-muted);
+}
+.ol-item {
+  color: var(--sk-fg);
+}
+.empty {
+  color: var(--sk-muted);
+  padding: 8px 14px;
+  margin: 0;
+}
+
+#main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#scroller {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ---------- status bar ---------- */
+#status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border-top: 1px solid var(--sk-border);
+  font-size: 12px;
+  color: var(--sk-muted);
+  user-select: none;
+}
+#status .spacer {
+  flex: 1;
+}
+.fm-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--sk-border);
+}
+#fm-badge[hidden] {
+  display: none;
+}
+
+#st-count {
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.sb-btn {
+  min-width: 26px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 5px;
+  color: var(--sk-muted);
+  font-size: 12px;
+}
+.sb-btn:hover {
+  background: var(--sk-hover);
+  color: var(--sk-fg);
+}
+.sb-btn.on {
+  color: var(--sk-accent);
+  background: var(--sk-hover);
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--sk-fg);
+  color: var(--sk-bg);
+  font-size: 13px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+  z-index: 100;
+}
+
+/* ---------- source mode ---------- */
+#source {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 64px 45vh;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: var(--sk-fg);
+  font-family: var(--sk-mono);
+  font-size: calc(var(--sk-font-size) * 0.88);
+  line-height: 1.7;
+  tab-size: 2;
+}
+#source[hidden],
+#editor[hidden] {
+  display: none;
+}
+
+/* ---------- editor (Milkdown Crepe, restyled toward Typora's GitHub look) ---------- */
+#editor .milkdown {
+  --crepe-color-background: var(--sk-bg);
+  --crepe-color-on-background: var(--sk-fg);
+  --crepe-color-surface: var(--sk-sidebar);
+  --crepe-color-surface-low: var(--sk-code-bg);
+  --crepe-color-on-surface: var(--sk-fg);
+  --crepe-color-on-surface-variant: var(--sk-muted);
+  --crepe-color-outline: var(--sk-muted);
+  --crepe-color-primary: var(--sk-accent);
+  --crepe-color-secondary: var(--sk-active);
+  --crepe-color-on-secondary: var(--sk-fg);
+  --crepe-color-inverse: var(--sk-fg);
+  --crepe-color-on-inverse: var(--sk-bg);
+  --crepe-color-inline-code: #c7254e;
+  --crepe-color-error: #d14343;
+  --crepe-color-hover: var(--sk-hover);
+  --crepe-color-selected: var(--sk-active);
+  --crepe-color-inline-area: var(--sk-code-bg);
+  --crepe-font-title: var(--sk-font);
+  --crepe-font-default: var(--sk-font);
+  --crepe-font-code: var(--sk-mono);
+  background: var(--sk-bg);
+}
+
+#editor .milkdown .ProseMirror {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 72px 45vh;
+  box-sizing: border-box;
+  font-size: var(--sk-font-size);
+  line-height: 1.7;
+}
+
+#editor .milkdown .ProseMirror :is(h1, h2) {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--sk-border);
+}
+#editor .milkdown .ProseMirror h1 {
+  font-size: 2.1em;
+}
+#editor .milkdown .ProseMirror h2 {
+  font-size: 1.6em;
+}
+#editor .milkdown .ProseMirror h3 {
+  font-size: 1.3em;
+}
+#editor .milkdown .ProseMirror blockquote {
+  border-left: 4px solid var(--sk-quote);
+  color: var(--sk-muted);
+}
+#editor .milkdown .ProseMirror a {
+  color: var(--sk-accent);
+}
+
+/* Focus mode: dim every block except the one with the caret. */
+body.focus-mode #editor .ProseMirror > * {
+  opacity: 0.28;
+  transition: opacity 0.15s ease;
+}
+body.focus-mode #editor .ProseMirror > .sk-focus {
+  opacity: 1;
+}
+
+@media (max-width: 700px) {
+  #editor .milkdown .ProseMirror,
+  #source {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  #sidebar {
+    position: absolute;
+    z-index: 10;
+    height: calc(100vh - 29px);
+  }
+}
